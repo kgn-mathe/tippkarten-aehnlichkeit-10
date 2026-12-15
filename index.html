@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tippkarten · Ähnlichkeit und Strahlensätze · Mathe 10</title>
+<style>
+  :root{--bg:#FFFBF2;--card:#fff;--ink:#2B2A28;--muted:#6B6559;--line:#D8D2C4;--acc:#C97F1D;--acc2:#E8A33D;--soft:#FFF3DC;--ok:#2E6B4F}
+  *{box-sizing:border-box}
+  html{font-size:18px}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.5}
+  main{max-width:860px;margin:0 auto;padding:20px 18px 60px}
+  a{color:inherit}
+  .top{display:flex;align-items:center;gap:12px;margin-bottom:14px;min-height:44px}
+  .back{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;font-size:1rem;cursor:pointer;color:var(--ink);text-decoration:none}
+  .crumb{color:var(--muted);font-size:.9rem}
+  h1{font-size:1.6rem;line-height:1.25;margin:4px 0 6px}
+  h2{font-size:1.15rem;margin:28px 0 10px}
+  .sub{color:var(--muted);margin:0 0 18px}
+  .regel{background:var(--soft);border-radius:14px;padding:14px 18px;margin:0 0 20px}
+  .regel b{display:block;margin-bottom:6px}
+  .regel ol{margin:0;padding-left:1.3em}
+  .regel li{margin:2px 0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+  .tile{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;text-decoration:none;min-height:92px}
+  .tile:hover,.tile:focus{border-color:var(--acc);outline:none}
+  .tile .nr{font-weight:700;font-size:1.35rem;color:var(--acc)}
+  .tile .nm{display:block;margin-top:2px}
+  .tile .cnt{display:block;color:var(--muted);font-size:.85rem;margin-top:6px}
+  .blocks .tile{min-height:120px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+  .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;font-size:1rem;cursor:pointer;color:var(--ink);min-height:44px}
+  .chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .karte{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 12px;overflow:hidden}
+  .karte>button{all:unset;display:block;width:100%;box-sizing:border-box;padding:14px 18px;cursor:pointer}
+  .karte>button:focus-visible{outline:3px solid var(--acc2);outline-offset:-3px}
+  .meta{font-size:.85rem;color:var(--muted)}
+  .lvl{font-family:"Segoe UI Symbol","Apple Symbols",sans-serif}
+  .weil{display:block;font-weight:600;margin-top:2px}
+  .weil i{font-weight:400}
+  .pfeil{float:right;color:var(--muted);font-size:1.2rem;transition:transform .2s}
+  .karte.offen .pfeil{transform:rotate(90deg)}
+  .innen{display:none;padding:0 18px 16px;border-top:1px solid var(--line)}
+  .karte.offen .innen{display:block}
+  .stufe{margin-top:14px}
+  .stufe .lab{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--acc);font-weight:700}
+  .stufe p{margin:4px 0 0;font-size:1.05rem}
+  .frage p{font-size:1.15rem;font-weight:600}
+  .stop{background:var(--soft);border-radius:10px;padding:10px 14px;margin-top:12px;font-size:.95rem}
+  .weiter{margin-top:12px;border:0;background:var(--ink);color:#fff;border-radius:10px;padding:12px 16px;font-size:1rem;cursor:pointer;min-height:44px}
+  .weiter.zweit{background:var(--card);color:var(--ink);border:1px solid var(--ink)}
+  .ende{margin-top:12px;color:var(--ok);font-weight:600}
+  .keine{background:var(--card);border:1px dashed var(--muted);border-radius:14px;padding:14px 18px;color:var(--ink)}
+  .videos{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+  .vid{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .vid button{all:unset;display:block;width:100%;cursor:pointer;position:relative}
+  .vid img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#eee}
+  .vid .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;display:grid;place-items:center;font-size:1.4rem}
+  .vid .vt{padding:10px 14px 4px;font-size:.95rem}
+  .vid .yt{display:block;padding:0 14px 12px;font-size:.85rem;color:var(--muted)}
+  .vid iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
+  .hinweisvideo{color:var(--muted);font-size:.9rem;margin:-4px 0 12px}
+  footer{margin-top:40px;color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);padding-top:12px}
+  @media (max-width:520px){html{font-size:17px}h1{font-size:1.35rem}}
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<script>
+const DATA = {"STATIONEN":{"A":{"titel":"Block A · Zentrisch strecken","st":{"A1":"Zentrisch strecken (k > 0)","A2":"Negativer Streckfaktor","A3":"Streckzentrum und Streckfaktor bestimmen"}},"B":{"titel":"Block B · Ähnliche Figuren","st":{"B4":"Ähnliche Figuren erkennen","B5":"Ähnliche Dreiecke – prüfen und rechnen","B6":"Flächeninhalt und Volumen"}},"C":{"titel":"Block C · Strahlensätze","st":{"C7":"Gleichungen aufstellen","C8":"Längen berechnen","C9":"Strahlensätze anwenden"}}},"VIDEOS":{},"karten":[{"st":"A1","a":"1","n":"○","stolper":"ich nicht weiß, wo A' liegen muss.","frage":"Wo muss der Bildpunkt A' liegen – näher an S oder weiter weg als A?","hinweis":"A' liegt auf dem Strahl von S durch A, und zwar doppelt so weit von S entfernt wie A.","los":"Zähle die Schritte von S nach A: 2 nach rechts, 1 nach oben. Verdopple sie: 4 nach rechts, 2 nach oben. Das ergibt A'(5|3)."},{"st":"A2","a":"1","n":"◐","stolper":"ich nicht weiß, was das Minus bei k bedeutet.","frage":"Was bedeutet das Minuszeichen bei k = −1,5 für die Lage von A'?","hinweis":"A' liegt auf der anderen Seite von S, und zwar 1,5-mal so weit von S entfernt wie A.","los":"Von S nach A: 2 nach rechts, 1 nach oben. Mal −1,5: 3 nach links, 1,5 nach unten. Das ergibt A'(−3|−1,5)."},{"st":"A2","a":"3","n":"●","stolper":"ich ohne Zeichnung nicht auf die Koordinaten komme.","frage":"Kannst du die Bildpunkte auch mit Schritten im Koordinatensystem finden, statt zu messen?","hinweis":"Zähle die Schritte von S zum Punkt und multipliziere sie mit k = −0,5. Gehe dann von S aus.","los":"Von S(8|4) nach A(2|0): 6 nach links, 4 nach unten. Mal −0,5: 3 nach rechts, 2 nach oben. Das ergibt A'(11|6)."},{"st":"A3","a":"1","n":"○","stolper":"ich nicht weiß, wie ich S finden soll.","frage":"Auf welcher Linie liegen ein Punkt, sein Bildpunkt und das Streckzentrum immer?","hinweis":"Die Gerade durch A und A' und die Gerade durch B und B' schneiden sich im Streckzentrum S.","los":"Zeichne beide Geraden und verlängere sie nach links unten. Lies S ab. Berechne dann k = SA' : SA."},{"st":"A3","a":"2","n":"◐","stolper":"ich k nicht aus den Koordinaten bestimmen kann.","frage":"Wie verhalten sich der Weg von S nach A und der Weg von S nach A' zueinander?","hinweis":"Vergleiche die Schritte von S nach A und von S nach A'. Der Faktor dazwischen ist k.","los":"S nach A: 4 nach rechts, 2 nach oben. S nach A': 2 nach rechts, 1 nach oben. Also k = 0,5. S nach B: 6 nach rechts – halbieren."},{"st":"A3","a":"3","n":"●","stolper":"ich nicht weiß, wie ich das begründen soll.","frage":"Was gilt bei einer zentrischen Streckung immer für eine Strecke und ihre Bildstrecke?","hinweis":"Eine Strecke und ihre Bildstrecke sind immer parallel zueinander.","los":"Zeichne AB und A'B' in ein Koordinatensystem und prüfe, ob die beiden Strecken parallel sind."},{"st":"B4","a":"1","n":"○","stolper":"ich nicht weiß, wie ich die Rechtecke vergleiche.","frage":"Was muss für beide Seiten gelten, wenn das zweite Rechteck eine Vergrößerung des ersten ist?","hinweis":"Beide Seiten müssen mit demselben Faktor vergrößert oder verkleinert sein.","los":"Berechne a₁ : a₂ und b₁ : b₂. Erste Zeile: 4 : 6 ≈ 0,67 und 6 : 9 ≈ 0,67. Gleich, also ähnlich."},{"st":"B4","a":"2","n":"○","stolper":"ich nicht weiß, welche Formate zusammenpassen.","frage":"Welches Foto könnte eine Vergrößerung eines anderen Fotos sein?","hinweis":"Berechne für jedes Format Länge : Breite. Gleiche Werte bedeuten: ähnlich.","los":"10 × 15:  15 : 10 = 1,5. Rechne genauso für die anderen Formate und vergleiche."},{"st":"B4","a":"3","n":"◐","stolper":"ich die ähnlichen Figuren nicht finde.","frage":"Welche Figuren haben auf den ersten Blick dieselbe Form?","hinweis":"Figuren dürfen gedreht sein. Vergleiche die Seitenlängen in Kästchen.","los":"F1 ist 4 × 2 Kästchen, F2 ist 8 × 4 Kästchen: alle Seiten mal 2. Prüfe genauso die Dreiecke und Parallelogramme."},{"st":"B4","a":"4","n":"◐","stolper":"ich nicht weiß, warum Rechtecke anders sind als Quadrate.","frage":"Welche zwei Bedingungen müssen für Ähnlichkeit erfüllt sein?","hinweis":"Winkel gleich und Seitenverhältnisse gleich. Bei Rechtecken sind die Winkel immer gleich – die Verhältnisse auch?","los":"Vergleiche ein Rechteck mit 2 cm × 1 cm und eines mit 3 cm × 1 cm."},{"st":"B5","a":"1","n":"○","stolper":"mir bei den Dreiecken ein Winkel fehlt.","frage":"Wie viele Winkel kennst du in jedem Dreieck – und wie bekommst du den dritten?","hinweis":"Die Winkelsumme im Dreieck beträgt 180°. Die Namen der Winkel müssen nicht übereinstimmen.","los":"Erste Zeile: γ = 180° − 40° − 75° = 65°. Berechne auch den fehlenden Winkel von A'B'C' und vergleiche."},{"st":"B5","a":"2","n":"◐","stolper":"ich nicht weiß, wie ich b' ausrechne.","frage":"Um welchen Faktor ist a' größer als a?","hinweis":"Bei ähnlichen Dreiecken wird jede Seite mit demselben Faktor k multipliziert.","los":"k = 9 : 6 = 1,5. Dann gilt b' = 1,5 · 8 cm und c' = 1,5 · 10 cm."},{"st":"B5","a":"3","n":"◐","stolper":"ich mit dem Umfang nichts anfangen kann.","frage":"Wie hängt der Umfang mit dem Streckfaktor zusammen?","hinweis":"Der Umfang wird mit demselben Faktor k multipliziert wie jede Seite.","los":"U = 8 cm + 4 cm + 6 cm = 18 cm. k = 27 : 18 = 1,5. Dann a' = 1,5 · 8 cm."},{"st":"B5","a":"4","n":"●","stolper":"ich nicht sehe, warum die Dreiecke ähnlich sind.","frage":"Welche Winkel haben die Dreiecke ABC und DBE gemeinsam?","hinweis":"Beide haben einen rechten Winkel und denselben Winkel bei B. Entsprechend sind AC und DE, AB und DB, BC und BE.","los":"k = AC : DE = 6 : 3 = 2. Dann AB = 2 · 4 cm und BC = 2 · 5 cm."},{"st":"B6","a":"1","n":"◐","stolper":"ich nicht weiß, wie ich den Flächeninhalt berechne.","frage":"Wie berechnest du den Flächeninhalt eines rechtwinkligen Dreiecks?","hinweis":"Die beiden kurzen Seiten (Katheten) sind Grundseite und Höhe.","los":"A = ½ · 3 cm · 4 cm. Bei A'B'C' gilt A' = ½ · 6 cm · 8 cm. Vergleiche A' mit A."},{"st":"C7","a":"1","n":"○","stolper":"ich nicht weiß, was in die Lücke gehört.","frage":"Welche Strecken liegen auf demselben Strahl, welche auf den Parallelen?","hinweis":"Auf beiden Seiten der Gleichung muss dieselbe Bauart stehen: unterer Strahl passt zu oberem Strahl.","los":"In a) steht links (a + b) : a. Rechts gehört also (c + d) : c."},{"st":"C7","a":"2","n":"◐","stolper":"ich nicht erkenne, ob die Gleichung stimmt.","frage":"Welche Strecken beginnen bei S – und welche nicht?","hinweis":"e und f dürfen nur mit Strecken verglichen werden, die bei S beginnen: a, a + b, c oder c + d.","los":"Setze Zahlen ein: a = 2, b = 4, c = 3, d = 6, e = 1, f = 3. Prüfe damit jede Gleichung."},{"st":"C8","a":"1","n":"◐","stolper":"ich nicht weiß, welchen Strahlensatz ich nehmen soll.","frage":"Liegt die gesuchte Strecke auf einem Strahl oder auf einer Parallelen?","hinweis":"Strahl: 1. Strahlensatz. Parallele: 2. Strahlensatz. Bei d) ist x nur ein Teil des Strahls.","los":"a) x : 5 = 6 : 4.  d) Berechne zuerst die ganze Strecke von S aus, dann x = Gesamtstrecke − 4."},{"st":"C8","a":"2","n":"●","stolper":"ich ohne Figur nicht weiß, wie ich anfangen soll.","frage":"Wie sieht eine Strahlensatzfigur aus, in der SA, SA' und A'B' vorkommen?","hinweis":"Zeichne zwei Strahlen von S aus. A liegt näher an S, A' weiter außen. AB und A'B' sind parallel.","los":"AB : 4,8 cm = 2,5 cm : 6 cm"},{"st":"C9","a":"1","n":"◐","stolper":"ich die ähnlichen Dreiecke nicht finde.","frage":"Welche zwei Dreiecke entstehen durch Person, Baum und Sonnenstrahlen?","hinweis":"Die Sonnenstrahlen sind parallel. Höhen und Schatten stehen deshalb im gleichen Verhältnis.","los":"h : 1,80 m = 6,00 m : 1,20 m"},{"st":"C9","a":"2","n":"◐","stolper":"ich mit der X-Figur nicht zurechtkomme.","frage":"Wo liegt hier der Punkt S, und welche Strecken sind parallel?","hinweis":"Die Geraden kreuzen sich in S. x liegt auf einer Parallelen, also brauchst du den 2. Strahlensatz.","los":"x : 12 m = 35 m : 15 m"},{"st":"C9","a":"3","n":"◐","stolper":"ich nicht weiß, wie ich mit der Steigung rechne.","frage":"Wie oft passen 100 m in 2 km?","hinweis":"Auf je 100 m waagerecht geht es 9 m nach oben. Steigung in Prozent = Höhe : waagerechte Strecke · 100.","los":"2 km = 2000 m = 20 · 100 m. Also 20 · 9 m."},{"st":"C9","a":"4","n":"●","stolper":"ich nicht weiß, wo beim Dach S liegt.","frage":"Welcher Punkt des Giebels übernimmt die Rolle von S?","hinweis":"Die Dachspitze ist S. Der Balken liegt 5 m − 3 m = 2 m unter der Spitze.","los":"x : 8 m = 2 m : 5 m"}]};
+const LV = {'○':'einfach','◐':'mittel','●':'schwierig'};
+const SYM = n => { const f = n==='●' ? 'currentColor' : 'none';
+  const half = n==='◐' ? '<path d="M7 1a6 6 0 0 1 0 12z" fill="currentColor"/>' : '';
+  return `<svg width=".85em" height=".85em" viewBox="0 0 14 14" aria-hidden="true" style="vertical-align:-1px"><circle cx="7" cy="7" r="6" fill="${f}" stroke="currentColor" stroke-width="1.5"/>${half}</svg>`; };
+const app = document.getElementById('app');
+const esc = s => s; // Inhalte stammen aus eigenen Daten (enthalten <sub>)
+
+function regel(){return `<div class="regel"><b>So holst du dir Hilfe</b><ol>
+  <li>Formuliere deine Frage: Was genau verstehst du nicht?</li>
+  <li>Frag deine Partnerin, deinen Partner oder die Stationsexpertin.</li>
+  <li>Kommt ihr nicht weiter? Wähle hier die Karte, die zu deinem Problem passt.</li></ol></div>`}
+
+function start(){
+  document.title='Tippkarten · Mathe 10';
+  app.innerHTML=`<div class="crumb">Mathematik 10 · Ähnlichkeit und Strahlensätze</div>
+  <h1>Tippkarten</h1><p class="sub">Wähle deinen Block.</p>${regel()}
+  <div class="grid blocks">${Object.entries(DATA.STATIONEN).map(([k,b])=>
+    `<a class="tile" href="#/${k}"><span class="nr">${b.titel.split(' · ')[0]}</span><span class="nm">${b.titel.split(' · ')[1]}</span>
+     <span class="cnt">${Object.keys(b.st).length} Stationen</span></a>`).join('')}</div>${fuss()}`;
+}
+
+function block(k){
+  const b=DATA.STATIONEN[k]; if(!b) return start();
+  document.title=b.titel+' · Tippkarten';
+  app.innerHTML=`<div class="top"><a class="back" href="#/">← Übersicht</a><span class="crumb">Tippkarten</span></div>
+  <h1>${b.titel}</h1><p class="sub">Wähle deine Station.</p>
+  <div class="grid">${Object.entries(b.st).map(([s,n])=>{
+    const c=DATA.karten.filter(x=>x.st===s).length, v=(DATA.VIDEOS[s]||[]).length;
+    return `<a class="tile" href="#/${s}"><span class="nr">Station ${s.slice(1)}</span><span class="nm">${n}</span>
+      <span class="cnt">${c} Tippkarten${v?' · '+v+(v>1?' Videos':' Video'):''}</span></a>`}).join('')}</div>${fuss()}`;
+}
+
+function station(s, filter){
+  const k=s[0], b=DATA.STATIONEN[k]; if(!b||!b.st[s]) return start();
+  const alle=DATA.karten.filter(x=>x.st===s);
+  const aufg=[...new Set(alle.map(x=>x.a.replace(/[a-z]$/,'')))];
+  const liste=filter?alle.filter(x=>x.a.replace(/[a-z]$/,'')===filter):alle;
+  const vids=DATA.VIDEOS[s]||[];
+  document.title='Station '+s.slice(1)+' '+b.st[s]+' · Tippkarten';
+  app.innerHTML=`<div class="top"><a class="back" href="#/${k}">← ${b.titel.split(' · ')[0]}</a><span class="crumb">${b.titel.split(' · ')[1]}</span></div>
+  <h1>Station ${s.slice(1)} · ${b.st[s]}</h1>${regel()}
+  <h2>Bei welcher Aufgabe hängst du?</h2>
+  <div class="chips" role="group" aria-label="Aufgabe wählen">
+    <button class="chip" aria-pressed="${!filter}" data-f="">Alle</button>
+    ${aufg.map(a=>`<button class="chip" aria-pressed="${filter===a}" data-f="${a}">Aufgabe ${a}</button>`).join('')}
+  </div>
+  <div id="karten">${liste.map((x,i)=>karte(x,i)).join('')}</div>
+  <div class="keine"><b>Dein Problem ist nicht dabei?</b><br>Schreib deine Frage in einem Satz auf und zeig sie deiner Lehrkraft.</div>
+  ${vids.length?`<h2>Lieber erklärt bekommen? Kurzvideos</h2>
+  <p class="hinweisvideo">Schau nur den Teil, den du brauchst – dann zurück an die Aufgabe.</p>
+  <div class="videos">${vids.map(v=>video(v)).join('')}</div>`:''}
+  ${fuss()}`;
+  app.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{station(s,c.dataset.f||'');});
+  app.querySelectorAll('.karte>button').forEach(btn=>btn.onclick=()=>{
+    const k=btn.parentElement; const o=k.classList.toggle('offen'); btn.setAttribute('aria-expanded',o)});
+  app.querySelectorAll('.weiter').forEach(btn=>btn.onclick=()=>{
+    const z=btn.dataset.z; const k=btn.closest('.karte');
+    k.querySelector('.s-'+z).hidden=false; btn.hidden=true;
+    const n=k.querySelector('.s-'+z+' .weiter'); (n||k.querySelector('.s-'+z)).scrollIntoView({block:'nearest',behavior:'smooth'})});
+  app.querySelectorAll('.vid button').forEach(btn=>btn.onclick=()=>{
+    const v=JSON.parse(btn.dataset.v); const p=new URLSearchParams({autoplay:1,rel:0});
+    if(v.start)p.set('start',v.start); if(v.end)p.set('end',v.end);
+    btn.outerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${v.id}?${p}" title="${v.t}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`});
+}
+
+function karte(x,i){
+  return `<div class="karte"><button aria-expanded="false"><span class="pfeil">›</span>
+    <span class="meta">Aufgabe ${x.a} · ${SYM(x.n)} ${LV[x.n]||''}</span>
+    <span class="weil">Ich komme nicht weiter, weil <i>${x.stolper}</i></span></button>
+    <div class="innen">
+      <div class="stufe frage"><div class="lab">Denkanstoß</div><p>${x.frage}</p></div>
+      <div class="stop">Denk kurz nach und sprich mit deinem Partner. Hilft das nicht?</div>
+      <button class="weiter" data-z="h">Hinweis zeigen</button>
+      <div class="s-h" hidden>
+        <div class="stufe"><div class="lab">Hinweis</div><p>${x.hinweis}</p></div>
+        <button class="weiter zweit" data-z="l">Immer noch unsicher? So legst du los</button>
+      </div>
+      <div class="s-l" hidden>
+        <div class="stufe"><div class="lab">So legst du los</div><p>${x.los}</p></div>
+        <div class="ende">Jetzt rechnest du selbst weiter. Kontrolliere am Lösungstisch.</div>
+      </div>
+    </div></div>`;
+}
+
+function video(v){
+  return `<div class="vid"><button data-v='${JSON.stringify(v).replace(/'/g,"&#39;")}' aria-label="Video abspielen: ${v.t}">
+    <img loading="lazy" alt="" src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg"><span class="play">▶</span></button>
+    <div class="vt">${v.t}</div><a class="yt" href="https://www.youtube.com/watch?v=${v.id}${v.start?'&t='+v.start:''}" target="_blank" rel="noopener">auf YouTube öffnen ↗</a></div>`;
+}
+
+function fuss(){return `<footer>KGN · Mathematik 10 · DBUS · ${SYM('○')} einfache ${SYM('◐')} mittlere ${SYM('●')} schwierige Aufgaben</footer>`}
+
+function route(){
+  const h=location.hash.replace(/^#\/?/,'');
+  if(!h) start(); else if(h.length===1) block(h.toUpperCase()); else station(h.toUpperCase(),'');
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route); route();
+</script>
+</body>
+</html>
